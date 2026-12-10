@@ -1,16 +1,13 @@
-importScripts("/scram/scramjet.all.js");
+self.addEventListener("install", (event) => {
+  console.log("Test SW installed");
+  self.skipWaiting();
+});
 
-const { ScramjetServiceWorker } = $scramjetLoadWorker();
-const scramjet = new ScramjetServiceWorker();
-
-async function handleRequest(event) {
-	await scramjet.loadConfig();
-	if (scramjet.route(event)) {
-		return scramjet.fetch(event);
-	}
-	return fetch(event.request);
-}
+self.addEventListener("activate", (event) => {
+  console.log("Test SW activated");
+  event.waitUntil(self.clients.claim());
+});
 
 self.addEventListener("fetch", (event) => {
-	event.respondWith(handleRequest(event));
+  event.respondWith(fetch(event.request));
 });
