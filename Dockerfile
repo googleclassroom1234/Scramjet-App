@@ -9,11 +9,20 @@ LABEL description="Example application of Scramjet"
 
 WORKDIR /app
 
-COPY ["package.json", "pnpm-lock.yaml", "./"]
+# Install build tools needed by some native modules
 RUN apk add --upgrade --no-cache python3 make g++
-RUN corepack enable && pnpm install --prod --frozen-lockfile
 
+# Enable pnpm via corepack
+RUN corepack enable
+
+# Copy only the lockfile + package.json first (for better caching)
+COPY package.json pnpm-lock.yaml ./
+
+# Install production dependencies with pnpm
+RUN pnpm install --prod --frozen-lockfile
+
+# Copy the rest of the app
 COPY . .
 
-ENTRYPOINT [ "node" ]
+ENTRYPOINT ["node"]
 CMD ["src/index.js"]
